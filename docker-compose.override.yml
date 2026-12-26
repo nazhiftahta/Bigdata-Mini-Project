@@ -1,0 +1,23 @@
+services:
+  kafka:
+    image: bigdata-kafka:1.0
+    build:
+      context: ./docker/kafka
+    container_name: kafka
+    hostname: kafka
+    profiles: ["streaming"]
+    entrypoint: ["/bin/bash", "/home/praktikan/scripts/kafka_entrypoint.sh"]
+    environment:
+      - KAFKA_HEAP_OPTS=-Xmx256m
+    mem_limit: 1g
+    stop_grace_period: 30s
+    volumes:
+      - kafka-data:/var/lib/kafka
+      - ./scripts:/home/praktikan/scripts
+      - ./jobs:/home/praktikan/jobs
+      - ./data:/home/praktikan/data
+    networks:
+      - hadoop-net
+
+volumes:
+  kafka-data:

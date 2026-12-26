@@ -1,0 +1,24 @@
+# Arsip dan JAR besar (GitHub menolak file > 100 MB; arsip Kafka 106 MB)
+*.tgz
+*.tar.gz
+jars/*.jar
+
+# Data dan log hasil run lokal (bisa dibuat ulang dari generator, seed 42)
+data/
+logs/
+
+# Jupyter
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# Lingkungan dan rahasia
+.env
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

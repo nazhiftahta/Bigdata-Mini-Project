@@ -1,0 +1,93 @@
+name: bigdata-miniproject
+
+services:
+  master:
+    image: bigdata-node:1.1
+    container_name: master
+    hostname: master
+    command: ["bash", "/home/praktikan/scripts/entrypoint.sh"]
+    environment:
+      NODE_ROLE: master
+      HADOOP_HEAPSIZE_MAX: 256m
+    ports:
+      - "127.0.0.1:9870:9870"   # NameNode Web UI
+      - "127.0.0.1:8088:8088"   # ResourceManager Web UI
+      - "127.0.0.1:8888:8888"   # Jupyter
+    volumes:
+      - ./conf/hadoop:/usr/local/Hadoop/etc/hadoop
+      - ./conf/spark:/usr/local/spark/conf
+      - ./scripts:/home/praktikan/scripts
+      - ./jobs:/home/praktikan/jobs
+      - ./data:/home/praktikan/data
+      - ./notebooks:/home/praktikan/notebooks
+      - ./jars:/home/praktikan/jars
+      - nn-data:/home/praktikan/hdfs/namenode
+    networks:
+      - hadoop-net
+
+  slave1:
+    image: bigdata-node:1.1
+    container_name: slave1
+    hostname: slave1
+    command: ["bash", "/home/praktikan/scripts/entrypoint.sh"]
+    environment:
+      NODE_ROLE: worker
+      HADOOP_HEAPSIZE_MAX: 256m
+    volumes:
+      - ./conf/hadoop:/usr/local/Hadoop/etc/hadoop
+      - ./conf/spark:/usr/local/spark/conf
+      - ./scripts:/home/praktikan/scripts
+      - dn1-data:/home/praktikan/hdfs/datanode
+    networks:
+      - hadoop-net
+    depends_on:
+      - master
+
+  slave2:
+    image: bigdata-node:1.1
+    container_name: slave2
+    hostname: slave2
+    command: ["bash", "/home/praktikan/scripts/entrypoint.sh"]
+    environment:
+      NODE_ROLE: worker
+      HADOOP_HEAPSIZE_MAX: 256m
+    volumes:
+      - ./conf/hadoop:/usr/local/Hadoop/etc/hadoop
+      - ./conf/spark:/usr/local/spark/conf
+      - ./scripts:/home/praktikan/scripts
+      - dn2-data:/home/praktikan/hdfs/datanode
+    networks:
+      - hadoop-net
+    depends_on:
+      - master
+
+  # Sumber data skenario BATCH. Hanya menyala dengan: docker compose --profile batch up -d
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    hostname: mysql
+    profiles: ["batch"]
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: retail
+      MYSQL_USER: praktikan
+      MYSQL_PASSWORD: praktikan
+    command:
+      - --performance-schema=OFF
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=30
+      - --character-set-server=utf8mb4
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./data:/data
+    networks:
+      - hadoop-net
+
+volumes:
+  nn-data:
+  dn1-data:
+  dn2-data:
+  mysql-data:
+
+networks:
+  hadoop-net:
